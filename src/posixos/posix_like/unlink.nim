@@ -1,4 +1,5 @@
 
+import pkg/handy_sugars/assumes
 import ./unlinkImpl
 import ./pyCfg
 import ./chkarg
@@ -33,6 +34,10 @@ proc unlink*[T](p: PathLike[T], dir_fd=DEFAULT_DIR_FD){.raises: [OSError, NotImp
   if res != 0:
     raiseExcWithPath(p)
 
-proc remove*[T](p: PathLike[T], dir_fd=DEFAULT_DIR_FD) =
+proc remove*[T](p: PathLike[T]) =
+  ## This function is semantically identical to `unlink`_, but never raises NotImplementedError
+  NotImplementedError!!unlink(p, DEFAULT_DIR_FD)
+proc remove*[T](p: PathLike[T], dir_fd: typeof(DEFAULT_DIR_FD)) =
   ## This function is semantically identical to `unlink`_
   unlink(p, dir_fd)
+
