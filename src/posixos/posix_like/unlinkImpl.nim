@@ -5,16 +5,8 @@ export common
 
 
 when InJs:
-  proc unlinkSync(path: cstring){.importNode(fs, unlinkSync).}
-  proc unlinkImpl*(p: PathLike) =
-    let cs = cstring $p
-    catchJsErrAndRaise:
-      unlinkSync cs
-    #[ XXX: NIM-BUG: if as follows, when JS, 
-      Error: internal error: genTypeInfo(tyUserTypeClassInst)
-    catchJsErrAndRaise:
-      unlinkSync(cstring($p))
-    ]#
+  import pkg/vsyncio/extra/removeFileLib
+  proc unlinkImpl*(p: PathLike) = removeFile $p
 else:
   when defined(windows):
     import ../util/mywinlean
