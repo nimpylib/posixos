@@ -36,11 +36,15 @@ else:
     when file is int:
       ftruncateImpl file, length
     else:
-      let fd = open(file, os.O_WDONLY)
-      let err = ftruncateImpl(fd, length)
+      let err = when DW:
+        let fd = open(file, O_WRONLY or O_BINARY or O_NOINHERIT)
+        ftruncateImpl(fd, length)
+      else:
+        truncateImpl(file, length)
       if 0 != err:
         file.raiseErrnoWithPath err
-      close(fd)
+      when DW:
+        close(fd)
 
 proc ftruncate*(file: Positive, length: Natural) =
   sys.audit("os.truncate", file, length)
