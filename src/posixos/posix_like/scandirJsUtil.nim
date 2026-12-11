@@ -17,7 +17,7 @@ when NodeJs:
 
   iterator scandirJs*(path): Dirent =
     var dir: Dir
-    catchJsErrAndRaise:
+    catchJsErrAndRaise block:
       dir = opendirSync(path)
     var d: Dirent
     while true:
@@ -35,7 +35,7 @@ else:
     {.emit: "}".}
   iterator scandirJs*(path): Dirent =
       var it: JsObject
-      catchJsErrAndRaise:
+      catchJsErrAndRaise block:
         it = readDirSync(path)
       for d in it.iterItems:
         yield d.to Dirent

@@ -7,12 +7,12 @@ when InJs:
   proc readlinkSync(p: cstring): cstring{.importNode(fs, readlinkSync).}
   proc readlink*(p: string): string =
     var res: cstring = ""
-    catchJsErrAndRaise:
+    catchJsErrAndRaise block:
       res = readlinkSync(cstring p)
     $res
   proc symlinkSync(target, path, `type`: cstring){.importNode(fs, symlinkSync).}
   proc symlinkImpl[T](src, dst: PathLike[T], target_is_directory = false) =
-    catchJsErrAndRaise:
+    catchJsErrAndRaise block:
       symlinkSync(
         cstring $dst, cstring $dst,
         if target_is_directory: "dir" else: "file"
@@ -20,7 +20,7 @@ when InJs:
 
   proc linkSync(target, path, `type`: cstring){.importNode(fs, linkSync).}
   proc linkImpl[T](src, dst: PathLike[T]) =
-    catchJsErrAndRaise:
+    catchJsErrAndRaise block:
       linkSync(
         cstring $dst, cstring $dst,
       )

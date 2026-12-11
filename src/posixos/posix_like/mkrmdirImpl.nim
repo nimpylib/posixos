@@ -6,11 +6,11 @@ when InJs:
   proc mkdirSync(path: cstring, mode: cint){.importNode(fs, mkdirSync).}
   proc rawRemoveDir*(dp: PathLike) =
     let cs = cstring $dp
-    catchJsErrAndRaise:
+    catchJsErrAndRaise block:
       rmdirSync(cs)
   proc rawCreateDir*(dp: PathLike, mode=0o777) =
     let cs = cstring($dp)
-    catchJsErrAndRaise:
+    catchJsErrAndRaise block:
       mkdirSync(cs, cint mode)
 
 else:

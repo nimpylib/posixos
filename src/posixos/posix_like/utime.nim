@@ -37,7 +37,7 @@ when InJs:
     let
       jsS = cstring $path
       tup = mapper times
-    catchJsErrAndRaise:
+    catchJsErrAndRaise block:
       if follow_symlinks:
         utimesSync jsS, tup.atime, tup.ctime
       else:

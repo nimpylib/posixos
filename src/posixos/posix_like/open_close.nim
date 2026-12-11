@@ -69,7 +69,7 @@ proc open*(path: PathLike, flags: int, mode=0o777, dir_fd = -1): int{.forbids: [
       f = flags.cint
       m = mode.cint
     var result_cint: cint
-    catchJsErrAndRaise:
+    catchJsErrAndRaise block:
       result_cint = openSync(p, f, m)
     result = int result_cint
   else:
