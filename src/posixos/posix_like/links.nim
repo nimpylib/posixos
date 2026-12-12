@@ -14,16 +14,14 @@ when InJs:
   proc symlinkImpl[T](src, dst: PathLike[T], target_is_directory = false) =
     catchJsErrAndRaise block:
       symlinkSync(
-        cstring $dst, cstring $dst,
-        if target_is_directory: "dir" else: "file"
+        cstring $src, cstring $dst,
+        cstring(if target_is_directory: "dir" else: "file")
       )
 
-  proc linkSync(target, path, `type`: cstring){.importNode(fs, linkSync).}
+  proc linkSync(target, path: cstring){.importNode(fs, linkSync).}
   proc linkImpl[T](src, dst: PathLike[T]) =
     catchJsErrAndRaise block:
-      linkSync(
-        cstring $dst, cstring $dst,
-      )
+      linkSync(cstring $src, cstring $dst)
 else:
   when defined(windows):
     import ../util/mywinlean
