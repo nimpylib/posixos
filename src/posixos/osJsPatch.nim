@@ -4,16 +4,17 @@ when defined(js):
   import std/jsffi
   from ./common import catchJsErrAsCode, catchJsErrAndRaise, PathLike
   import ./posix_like/jsStat
-  template existsWrap(existsX, isX) =
+  template existsWrap(existsX, isX; statF: untyped = statSync) =
     proc existsX*(d: string): bool =
       var s: Stat
-      let err = catchJsErrAsCode:
-        s = statSync(cstring d)
+      let err = catchJsErrAsCode(block:
+        s = statF(cstring d)
+      )
       if err != 0: return false
       else: s.isX()
   existsWrap dirExists, isDirectory
   existsWrap fileExists, isFile
-  existsWrap symlinkExists, isSymbolicLink
+  existsWrap symlinkExists, isSymbolicLink, lstatSync
 
   # easy to impl getCreationTime, etc.
   # but that'll introduce the conversions between `DateTime`, which is no need,

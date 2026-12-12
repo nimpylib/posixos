@@ -30,7 +30,7 @@ type
       name*, path*: PyStr
     else:
       name*, path*: T
-    stat_res: ref stat_result
+    stat_res: stat_result
 
 when InJs:
   type HasIsX = JsObject
@@ -85,10 +85,9 @@ func repr*(self): string =
 proc stat*(self; follow_symlinks=true): stat_result =
   static: assert not compiles(self.dir_fd) # currently impl assumes no dir_fd
   if self.stat_res != nil:
-    return self.stat_res[]
+    return self.stat_res
   result = stat(self.path, follow_symlinks=follow_symlinks)
-  new self.stat_res
-  self.stat_res[] = result
+  self.stat_res = result
 
 when InJs:
   func is_symlink*(self): bool = self.statObj.isSymbolicLink()
@@ -97,7 +96,7 @@ when InJs:
       ## follow_symlinks is True on default.
       if self.is_symlink():
         let p = func_readlink $self.path
-        statSync(p).jsAttr()
+        statSync(cstring p).jsAttr()
       else:
         self.statObj.jsAttr()
     func is_x*(self; follow_symlinks: bool): bool =
