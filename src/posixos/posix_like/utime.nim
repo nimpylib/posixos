@@ -19,8 +19,9 @@ const `ns/s` = 1_000_000_000
 
 when InJs:
   type Time = cdouble
-  proc utimesSync(path: cstring, atime, ctime: Time){.importDenoOrNodeMod(fs, utimesSync).}
-  proc lutimesSync(path: cstring, atime, ctime: Time){.importDenoOrNodeMod(fs, lutimesSync).}
+  proc utimesSync(path: cstring, atime, ctime: Time){.importInNodeModOrDeno(fs, utimesSync, utimeSync).}
+  # ref https://github.com/denoland/deno/issues/24338
+  proc lutimesSync(path: cstring, atime, ctime: Time){.importNode(fs, lutimesSync).}
 
   type TimeTuple = tuple
     atime, ctime: Time
@@ -32,7 +33,7 @@ when InJs:
       so intermediate overflow may raises by Nim's overflowcheck;
     2. [l]utimesSync expects cdouble (Js's Number)
   ]#
-  template nstoTime(t: TimeNsPair): TimeTuple = (Time(`ns/s`) * t[0].Time, Time(`ns/s`) * t[1].Time)
+  template nstoTime(t: TimeNsPair): TimeTuple = (t[0].Time / Time(`ns/s`), t[1].Time / Time(`ns/s`))
   template utimeImpl(mapper; path: PathLike, times; follow_symlinks=true) =
     let
       jsS = cstring $path
@@ -115,7 +116,7 @@ proc utime*[T](path: PathLike[T], ns: TimeNsPair, follow_symlinks=true) =
   sys.audit("os.utime", path, None, ns, -1)
   utimeImpl nstoTime, path, ns, follow_symlinks
 
-template timeToNs(t: times.Time): NsUnit = nowTime.toUnix.NsUnit * `ns/s` + nowTime.nanosecond.NsUnit
+template timeToNs(t: times.Time): NsUnit = t.toUnix.NsUnit * `ns/s` + t.nanosecond.NsUnit
 
 proc utime*[T](path: PathLike[T], follow_symlinks=true) =
   let

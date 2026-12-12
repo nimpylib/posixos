@@ -48,6 +48,7 @@ elif InJs:
   import ../common
   template genUname*(S){.dirty.} =
     bind genUnameResult
+    bind importInNodeModOrDeno, importDenoOrNodeMod, importNode, collectImportNode
     genUnameResult(S)
     proc uname*(): uname_result =
       proc getSysname: cstring{.importInNodeModOrDeno(os, "type", "build.os$").}
@@ -55,6 +56,7 @@ elif InJs:
       proc getRelease: cstring{.importInNodeModOrDeno(os, release, osRelease).}
       proc getVersion: cstring{.importNode(os, version).}
       proc getMachine: cstring{.importInNodeModOrDeno(os, machine, "build.arch$").}
+      {.hint[ConvFromXtoItselfNotNeeded]: off.}
       template SET(field) =
         result.field = S $`get field`()
       SET sysname
@@ -64,6 +66,7 @@ elif InJs:
       SET machine
 
       #SET sysname, `type`, `build.os` # attr # "windows": "Windows_NT", caption
+    collectImportNode
 else:
   template genUname*(S){.dirty.} =
     bind genUnameResult
