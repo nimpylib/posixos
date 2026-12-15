@@ -6,7 +6,7 @@
 
 #import ./util
 const Js = defined(js)
-when Js:
+when Js and defined(nodejs):
   import pkg/jscompat/utils/denoAttrs
 
 when Js and not defined(nodejs):

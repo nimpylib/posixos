@@ -1,5 +1,4 @@
 
-import std/os
 import ./common
 
 when InJs:
@@ -10,6 +9,7 @@ when InJs:
         let de = dirent.name #newDirEntry[T](name = dirent.name, dir = spath, hasIsFileDir=dirent)
         yield de
 else:
+  import std/os
   iterator walkDirImpl(path: string): string =
     for i in walkDir(path, relative=true, checkDir=true):
       yield i.path

@@ -1,9 +1,10 @@
 
-import ../private/[iph_utils, defined_macros]
-import ./errnoRaise
+import ../private/defined_macros
 const weirdTarget = defined(js) or defined(nimscript)
 when not weirdTarget:
+  import ../private/iph_utils
   import ./seek_consts
+import ./errnoRaise
 
 when MS_WINDOWS:
   proc lseek(fd: cint, offset: int64, origin: cint): int64 {.

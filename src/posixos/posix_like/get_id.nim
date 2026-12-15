@@ -1,9 +1,10 @@
 
-import std/os
 const JS = defined(js)
 when JS:
   import ../common
   let pid{.importDenoOrProcess(pid).}: int
+else:
+  import std/os
 
 proc getpid*(): int =
   when JS: pid else: getCurrentProcessId()
