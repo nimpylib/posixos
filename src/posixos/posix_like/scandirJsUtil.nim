@@ -1,14 +1,20 @@
 
 import std/jsffi
-from ../common import importNode, catchJsErrAndRaise, inDeno
+import ./jsStat
+from ../common import importNode, catchJsErrAndRaise
 
 const NodeJs = defined(nodejs)
 
 using path: cstring
+type Dirent* = ref object of JsObject  ## fs.Dirent(nodejs)/Deno.DirEntry(Deno)
+
+gen_isDirFileSym Dirent
+
+proc name*(dirent: Dirent): string =
+  $dirent["name"].to(cstring)
+
 when NodeJs:
-  type 
-    Dir = JsObject  ## fs.Dir
-    Dirent* = JsObject  ## fs.Dirent
+  type Dir = JsObject  ## fs.Dir
 
   # readdirSync returns array, which might be too expensive.
   proc opendirSync(p: cstring): Dir{.importNode(fs, opendirSync).}
@@ -25,7 +31,6 @@ when NodeJs:
       if d.isNull: break
       yield d
 else:
-  type Dirent* = JsObject  ## Deno.DirEntry
   proc readDirSync(path: cstring): JsObject#[IteratorObject<DirEntry>]#{.importjs: "Deno.readDirSync(#)".}
   iterator iterItems(obj: JsObject): JsObject =
     ## Yields the `values` of each field in a JsObject, wrapped into a JsObject.
@@ -39,7 +44,4 @@ else:
         it = readDirSync(path)
       for d in it.iterItems:
         yield d.to Dirent
-
-proc name*(dirent: Dirent): string =
-  $dirent["name"].to(cstring)
 

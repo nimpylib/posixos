@@ -15,7 +15,7 @@ when InJs:
   import std/jsffi
   import ./links
   import ./scandirJsUtil
-  from ./jsStat import Stat, statSync
+  import ./jsStat
 elif defined(posix):
   import ./links
   import std/posix except S_ISREG, S_ISDIR, S_ISLNK
@@ -33,14 +33,8 @@ type
     stat_res: stat_result
 
 when InJs:
-  type HasIsX = JsObject
-  template impIsX(isX){.dirty.} =
-    func isX(self: HasIsX): bool{.importcpp.}
-  impIsX isFile
-  impIsX isDirectory
-  impIsX isSymbolicLink
   type DirEntry*[T] = ref object of DirEntryImpl[T]
-    statObj: HasIsX
+    statObj: Dirent
 else:
   type DirEntry*[T] = ref object of DirEntryImpl[T]
     kind: PathComponent
@@ -61,7 +55,7 @@ template exit*(self: ScandirIterator; args: varargs[untyped]) =
 using self: DirEntry
 
 when InJs:
-  proc newDirEntry[T](name: string, dir: string, hasIsFileDir: JsObject
+  proc newDirEntry[T](name: string, dir: string, hasIsFileDir: Dirent
   ): DirEntry[T] =
     new result
     result.name = mapPathLike[T] name
@@ -90,16 +84,16 @@ proc stat*(self; follow_symlinks=true): stat_result =
   self.stat_res = result
 
 when InJs:
-  func is_symlink*(self): bool = self.statObj.isSymbolicLink()
+  proc is_symlink*(self): bool = self.statObj.isSymbolicLink()
   template gen_is_x(is_x, jsAttr){.dirty.} =
-    func is_x*(self): bool = 
+    proc is_x*(self): bool = 
       ## follow_symlinks is True on default.
       if self.is_symlink():
         let p = func_readlink $self.path
         statSync(cstring p).jsAttr()
       else:
         self.statObj.jsAttr()
-    func is_x*(self; follow_symlinks: bool): bool =
+    proc is_x*(self; follow_symlinks: bool): bool =
       if follow_symlinks: self.is_x()
       else: self.statObj.jsAttr()
   gen_is_x is_file, isFile
