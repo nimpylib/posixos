@@ -1,0 +1,2 @@
+import "./runtest.nims"
+testDenoTask()
