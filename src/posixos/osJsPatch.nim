@@ -4,6 +4,22 @@ when defined(js):
   import std/jsffi
   from ./common import catchJsErrAsCode, catchJsErrAndRaise, PathLike
   import ./posix_like/jsStat
+  const NodeJs = defined(nodejs)
+  when NodeJs:
+    import std/os
+    export isAbsolute
+  else:
+    import ./private/defined_macros
+    proc isAbsolute*(d: string): bool =
+      if d.len == 0: return false
+      if ms_windows:
+        if d[0] in {'/', '\\'}:
+          return true
+        result = d.len >= 3 and
+          d[0] in {'a'..'z', 'A'..'Z'} and
+          d[1] == ':'
+      else:
+        result = d[0] == '/'
   template existsWrap(existsX, isX; statF: untyped = statSync) =
     proc existsX*(d: string): bool =
       var s: Stat

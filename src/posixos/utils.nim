@@ -1,13 +1,16 @@
 
 # reference source: Modules/posixmodule.c
 
-import std/os
-
 import ./common
+when InJs:
+  import std/os except isAbsolute
+  import ./osJsPatch
+else:
+  import std/os
+
 import ./posix_like/mkrmdir
 
 when InJs:
-  import ./osJsPatch
   proc cwd(): cstring{.importDenoOrProcess(cwd).}
   proc getcwd*(): PyStr = str cwd()
   proc getcwdb*(): PyBytes = bytes cwd()

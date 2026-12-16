@@ -1,7 +1,6 @@
 
 when defined(nimPreviewSlimSystem):
   import std/assertions
-import std/os as nos
 import std/times as ntimes
 import std/macros
 import pkg/handy_sugars/trans_imp
@@ -15,7 +14,10 @@ import ./posix_like/stat
 import ./common
 export common
 when InJs:
+  import std/os as nos except isAbsolute
   import ./osJsPatch
+else:
+  import std/os as nos
 
 import ./consts
 export consts
@@ -23,12 +25,12 @@ export consts
 impExpCwd path, [expanduser, ]
 
 template templfExp(nam, nimProc, resType){.dirty.} =
-  func nam*(s: PathLike): resType = nimProc s.fspath
+  proc nam*(s: PathLike): resType = nimProc s.fspath
 template templpExp(nam, nimProc, resType){.dirty.} =
   proc nam*(s: PathLike): resType = nimProc s.fspath
 
 template templfExpRetT(nam, nimProc){.dirty.} =
-  func nam*[T](s: PathLike[T]): T = 
+  proc nam*[T](s: PathLike[T]): T = 
     s.mapPathLike nimProc
 template templpExpRetT(nam, nimProc){.dirty.} =
   proc nam*[T](s: PathLike[T]): T = 
